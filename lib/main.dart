@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 import 'package:audioplayers/audioplayers.dart';
 
@@ -9,35 +8,20 @@ void main() {
 class MyApp extends StatelessWidget {
   const MyApp({super.key});
 
-  // This widget is the root of your application.
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: 'Flutter Demo',
+      title: 'Mario Kart Sounds',
+      debugShowCheckedModeBanner: false,
       theme: ThemeData(
-        // This is the theme of your application.
-        //
-        // TRY THIS: Try running your application with "flutter run". You'll see
-        // the application has a purple toolbar. Then, without quitting the app,
-        // try changing the seedColor in the colorScheme below to Colors.green
-        // and then invoke "hot reload" (save your changes or press the "hot
-        // reload" button in a Flutter-supported IDE, or press "r" if you used
-        // the command line to start the app).
-        //
-        // Notice that the counter didn't reset back to zero; the application
-        // state is not lost during the reload. To reset the state, use hot
-        // restart instead.
-        //
-        // This works for code too, not just values: Most code changes can be
-        // tested with just a hot reload.
-        colorScheme: ColorScheme.fromSeed(seedColor: Colors.deepPurple),
+        useMaterial3: true,
+        colorScheme: ColorScheme.fromSeed(seedColor: Colors.redAccent),
+        scaffoldBackgroundColor: Colors.transparent,
       ),
-      home: const MyHomePage(title: 'Flutter Demo Home Page'),
+      home: const MyHomePage(title: 'Mario Kart Sounds'),
     );
   }
 }
-
-
 
 class MyHomePage extends StatefulWidget {
   final String title;
@@ -45,17 +29,18 @@ class MyHomePage extends StatefulWidget {
 
   @override
   State<MyHomePage> createState() => _MyHomePageState();
-}
+} 
 
 class _MyHomePageState extends State<MyHomePage> {
   final AudioPlayer _audioPlayer = AudioPlayer();
 
-  // Lista de sonidos de emergencia (debes agregar los archivos en assets/audio/)
-  final List<Map<String, String>> emergencySounds = [
-    {'label': 'Alerta General', 'file': 'alerta_general.mp3'},
-    {'label': 'Emergencia Médica', 'file': 'emergencia_medica.mp3'},
-    {'label': 'Incendio', 'file': 'incendio.mp3'},
-    {'label': 'Caída', 'file': 'caida.mp3'},
+  // Personajes con su nombre, archivo de audio y color
+  final List<Map<String, dynamic>> marioKartSounds = [
+    {'label': 'Mario', 'file': 'mario.mp3', 'color': Colors.red, 'icon': Icons.sports_motorsports},
+    {'label': 'Luigi', 'file': 'luigui.wav', 'color': Colors.green, 'icon': Icons.directions_bike},
+    {'label': 'Peach', 'file': 'peach.wav', 'color': Colors.pink, 'icon': Icons.star},
+    {'label': 'Yoshi', 'file': 'yosi.wav', 'color': Colors.lightGreen, 'icon': Icons.emoji_nature},
+    {'label': 'Bowser', 'file': 'bowser02.wav', 'color': Colors.deepOrange, 'icon': Icons.fireplace},
   ];
 
   void _playSound(String fileName) async {
@@ -65,35 +50,101 @@ class _MyHomePageState extends State<MyHomePage> {
 
   @override
   Widget build(BuildContext context) {
+    final width = MediaQuery.of(context).size.width;
+    final columns = width > 700 ? 3 : (width > 420 ? 2 : 1);
+
     return Scaffold(
-      appBar: AppBar(
-        backgroundColor: Theme.of(context).colorScheme.inversePrimary,
-        title: Text('Alertas Sonoras'),
-      ),
-      body: Center(
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            const Text(
-              'Presiona un botón de emergencia:',
-              style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold),
-              textAlign: TextAlign.center,
-            ),
-            const SizedBox(height: 32),
-            ...emergencySounds.map((sound) => Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 8.0),
-                  child: ElevatedButton.icon(
-                    style: ElevatedButton.styleFrom(
-                      minimumSize: const Size(250, 60),
-                      textStyle: const TextStyle(fontSize: 20),
-                      backgroundColor: Colors.redAccent,
+      body: Container(
+        decoration: const BoxDecoration(
+          gradient: LinearGradient(
+            colors: [
+              Color(0xFFFF0000), // rojo Mario
+              Color(0xFF00FF00), // verde Luigi
+              Color(0xFF0000FF), // azul
+              Color(0xFFFFFF00), // amarillo
+            ],
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+          ),
+        ),
+        child: SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 24),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.center,
+              children: [
+                // Encabezado Mario Kart
+                Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        'Mario Kart Sounds',
+                        style: TextStyle(
+                          color: Colors.white,
+                          fontSize: 28,
+                          fontWeight: FontWeight.w900,
+                          shadows: [
+                            Shadow(
+                              color: Colors.black87,
+                              offset: Offset(2, 2),
+                              blurRadius: 4,
+                            ),
+                          ],
+                        ),
+                      ),
                     ),
-                    icon: const Icon(Icons.warning, size: 32),
-                    label: Text(sound['label']!),
-                    onPressed: () => _playSound(sound['file']!),
+                    const Icon(Icons.settings, color: Colors.white70, size: 28),
+                  ],
+                ),
+                const SizedBox(height: 16),
+                const Text(
+                  'Elige tu personaje y escucha su voz',
+                  style: TextStyle(color: Colors.white70, fontSize: 18),
+                  textAlign: TextAlign.center,
+                ),
+                const SizedBox(height: 24),
+
+                // Grid de botones Mario Kart
+                Expanded(
+                  child: GridView.count(
+                    crossAxisCount: columns,
+                    crossAxisSpacing: 16,
+                    mainAxisSpacing: 16,
+                    childAspectRatio: 1.2,
+                    physics: const BouncingScrollPhysics(),
+                    children: marioKartSounds.map((sound) {
+                      return ElevatedButton(
+                        onPressed: () => _playSound(sound['file']),
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: sound['color'],
+                          elevation: 10,
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(25),
+                          ),
+                          padding: const EdgeInsets.all(16),
+                        ),
+                        child: Column(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            Icon(sound['icon'], color: Colors.white, size: 40),
+                            const SizedBox(height: 12),
+                            Text(
+                              sound['label'],
+                              style: const TextStyle(
+                                color: Colors.white,
+                                fontSize: 20,
+                                fontWeight: FontWeight.bold,
+                              ),
+                            )
+                          ],
+                        ),
+                      );
+                    }).toList(),
                   ),
-                )),
-          ],
+                ),
+              ],
+            ),
+          ),
         ),
       ),
     );
